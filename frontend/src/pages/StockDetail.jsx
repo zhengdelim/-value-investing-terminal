@@ -471,6 +471,11 @@ export default function StockDetail() {
             <div className="md:col-span-2">
               <RevenueChart data={financials} isLoading={finLoading} period={period} quarterLimit={quarterLimit} chartView={chartView} />
             </div>
+            <EPSChart data={financials} isLoading={finLoading} period={period} quarterLimit={quarterLimit} chartView={chartView} />
+            <NetIncomeChart data={financials} isLoading={finLoading} period={period} quarterLimit={quarterLimit} chartView={chartView} />
+            <div className="md:col-span-2">
+              <FCFChart data={financials} isLoading={finLoading} period={period} quarterLimit={quarterLimit} chartView={chartView} />
+            </div>
           </div>
         )}
 

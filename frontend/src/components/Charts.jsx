@@ -93,7 +93,7 @@ function toGrowthData(chartData, keys) {
 }
 
 function growthFill(v) {
-  return v == null ? "#3f3f41" : v >= 0 ? "#22c55e" : "#ef4444";
+  return v == null ? "#4b5563" : v >= 0 ? "#22c55e" : "#ef4444";
 }
 
 // Bar label for absolute figures: value + YoY growth %
@@ -187,13 +187,13 @@ export function RevenueChart({ data, isLoading, period = "annual", quarterLimit 
           <Tooltip {...TT} formatter={(v) => [isGrowth ? fmtPct(v) : `$${v?.toFixed(2)}B`]} />
           <Legend wrapperStyle={{ fontSize: 12, color: "#9ca3af", fontWeight: 600 }} />
           {isGrowth && <ReferenceLine y={0} stroke="#3f3f41" />}
-          <Bar dataKey="Revenue" radius={[3, 3, 0, 0]}>
+          <Bar dataKey="Revenue" fill={isGrowth ? undefined : "#6366f1"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d.Revenue)} />)
               : null}
             <LabelList content={isGrowth ? makeGrowthLabel() : makeBarLabel(chartData, "Revenue", fmtB)} />
           </Bar>
-          <Bar dataKey="Gross Profit" radius={[3, 3, 0, 0]}>
+          <Bar dataKey="Gross Profit" fill={isGrowth ? undefined : "#818cf8"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d["Gross Profit"])} />)
               : null}
@@ -231,8 +231,8 @@ export function EPSChart({ data, isLoading, period = "annual", quarterLimit = 20
           <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={45}
             tickFormatter={isGrowth ? (v) => `${v}%` : undefined} />
           <Tooltip {...TT} formatter={(v) => [isGrowth ? fmtPct(v) : `$${v?.toFixed(2)}`]} />
-          <ReferenceLine y={0} stroke="#3f3f41" />
-          <Bar dataKey="EPS" radius={[3, 3, 0, 0]}>
+          {isGrowth && <ReferenceLine y={0} stroke="#4b5563" />}
+          <Bar dataKey="EPS" fill={isGrowth ? undefined : "#3b82f6"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d.EPS)} />)
               : null}
@@ -270,8 +270,8 @@ export function NetIncomeChart({ data, isLoading, period = "annual", quarterLimi
           <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={45}
             tickFormatter={isGrowth ? (v) => `${v}%` : undefined} />
           <Tooltip {...TT} formatter={(v) => [isGrowth ? fmtPct(v) : `$${v?.toFixed(2)}B`]} />
-          <ReferenceLine y={0} stroke="#3f3f41" />
-          <Bar dataKey="Net Income" radius={[3, 3, 0, 0]}>
+          <ReferenceLine y={0} stroke="#4b5563" />
+          <Bar dataKey="Net Income" fill={isGrowth ? undefined : "#06b6d4"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d["Net Income"])} />)
               : null}
