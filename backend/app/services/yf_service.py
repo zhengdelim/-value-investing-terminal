@@ -522,3 +522,25 @@ def _fetch_insiders_sync(symbol: str) -> dict:
 
 async def get_insiders(ticker: str) -> dict:
     return await _run_sync(_fetch_insiders_sync, ticker.upper())
+
+
+def _price_history_sync(symbol: str, period: str) -> list[dict]:
+    t = yf.Ticker(symbol)
+    hist = t.history(period=period)
+    if hist.empty:
+        return []
+    result = []
+    for ts, row in hist.iterrows():
+        result.append({
+            "date": str(ts)[:10],
+            "close": round(float(row["Close"]), 2),
+            "open": round(float(row["Open"]), 2),
+            "high": round(float(row["High"]), 2),
+            "low": round(float(row["Low"]), 2),
+            "volume": int(row["Volume"]) if row.get("Volume") else None,
+        })
+    return result
+
+
+async def get_price_history(ticker: str, period: str = "1y") -> list[dict]:
+    return await _run_sync(_price_history_sync, ticker.upper(), period)

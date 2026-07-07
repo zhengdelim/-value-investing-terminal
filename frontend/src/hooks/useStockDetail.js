@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchStock, fetchFinancials, fetchDCF, fetchInsiders, fetchMultiplesHistory, fetchSegments, fetchResearch, fetchValuationReview } from "../lib/api";
+import { fetchStock, fetchFinancials, fetchDCF, fetchInsiders, fetchMultiplesHistory, fetchSegments, fetchResearch, fetchValuationReview, fetchPriceHistory } from "../lib/api";
 
 export function useStockDetail(ticker) {
   return useQuery({
@@ -78,5 +78,14 @@ export function useValuationReview(ticker) {
     queryFn: () => fetchValuationReview(ticker),
     enabled: !!ticker,
     staleTime: 1000 * 60 * 60 * 24,
+  });
+}
+
+export function usePriceHistory(ticker, period = "1y") {
+  return useQuery({
+    queryKey: ["price-history", ticker, period],
+    queryFn: () => fetchPriceHistory(ticker, period),
+    enabled: !!ticker,
+    staleTime: 1000 * 60 * 60,
   });
 }

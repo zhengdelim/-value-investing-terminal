@@ -8,7 +8,7 @@ import DCFCalculator from "../components/DCFCalculator";
 import SwotMoat from "../components/SwotMoat";
 import MarketResearch from "../components/MarketResearch";
 import ValuationReview from "../components/ValuationReview";
-import { RevenueChart, EPSChart, NetIncomeChart, FCFChart, DebtChart } from "../components/Charts";
+import { RevenueChart, EPSChart, NetIncomeChart, FCFChart, DebtChart, PriceChart } from "../components/Charts";
 import { ProductSegmentCharts, GeoSegmentCharts } from "../components/SegmentCharts";
 
 const TABS = ["Valuation", "Profitability", "Growth", "Cash Flow", "Balance Sheet", "Analysis", "Research", "Insiders", "DCF"];
@@ -296,27 +296,52 @@ export default function StockDetail() {
       <div className="p-6">
         {/* VALUATION */}
         {tab === "Valuation" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="card p-5">
-              <h3 className="text-sm font-semibold text-gray-300 mb-4">Multiples</h3>
-              <Row label="P/E Ratio" value={fmt(stock.pe_ratio)} />
-              <Row label="P/B Ratio" value={fmt(stock.pb_ratio)} />
-              <Row label="P/FCF" value={fmt(stock.pfcf_ratio)} />
-              <Row label="P/S Ratio" value={fmt(stock.ps_ratio)} />
-              <Row label="PEG Ratio" value={fmt(stock.peg_ratio)} />
-              <Row label="EV/EBITDA" value={fmt(stock.ev_ebitda)} />
+          <div className="flex flex-col gap-5">
+            {/* Price chart — full width */}
+            <PriceChart ticker={ticker} currentPrice={stock.current_price} />
+
+            {/* Key stats strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {[
+                { label: "Market Cap", value: fmtB(stock.market_cap) },
+                { label: "P/E Ratio",  value: fmt(stock.pe_ratio) },
+                { label: "EV/EBITDA",  value: fmt(stock.ev_ebitda) },
+                { label: "P/FCF",      value: fmt(stock.pfcf_ratio) },
+                { label: "Beta",       value: fmt(stock.beta) },
+                { label: "Div. Yield", value: fmt(stock.dividend_yield, true) },
+              ].map(({ label, value }) => (
+                <div key={label} className="card p-3 flex flex-col gap-1">
+                  <span className="text-[10px] uppercase tracking-wider text-muted">{label}</span>
+                  <span className="font-mono text-sm font-semibold text-gray-100">{value}</span>
+                </div>
+              ))}
             </div>
-            <div className="card p-5">
-              <h3 className="text-sm font-semibold text-gray-300 mb-4">Market Data</h3>
-              <Row label="Market Cap" value={fmtB(stock.market_cap)} />
-              <Row label="Current Price" value={stock.current_price != null ? `$${stock.current_price.toFixed(2)}` : "—"} />
-              <Row label="Shares Outstanding" value={fmtB(stock.shares_outstanding)} />
-              <Row label="Beta" value={fmt(stock.beta)} />
-              <Row label="Dividend Yield" value={fmt(stock.dividend_yield, true)} />
-              <Row label="Payout Ratio" value={fmt(stock.payout_ratio, true)} />
+
+            {/* Multiples + Market Data side by side */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="card p-5">
+                <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-4">Valuation Multiples</h3>
+                <Row label="P/E Ratio"  value={fmt(stock.pe_ratio)} />
+                <Row label="P/B Ratio"  value={fmt(stock.pb_ratio)} />
+                <Row label="P/FCF"      value={fmt(stock.pfcf_ratio)} />
+                <Row label="P/S Ratio"  value={fmt(stock.ps_ratio)} />
+                <Row label="PEG Ratio"  value={fmt(stock.peg_ratio)} />
+                <Row label="EV/EBITDA"  value={fmt(stock.ev_ebitda)} />
+              </div>
+              <div className="card p-5">
+                <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-4">Market Data</h3>
+                <Row label="Market Cap"          value={fmtB(stock.market_cap)} />
+                <Row label="Current Price"        value={stock.current_price != null ? `$${stock.current_price.toFixed(2)}` : "—"} />
+                <Row label="Shares Outstanding"   value={fmtB(stock.shares_outstanding)} />
+                <Row label="Beta"                 value={fmt(stock.beta)} />
+                <Row label="Dividend Yield"        value={fmt(stock.dividend_yield, true)} />
+                <Row label="Payout Ratio"          value={fmt(stock.payout_ratio, true)} />
+              </div>
             </div>
-            <div className="card p-5 md:col-span-2">
-              <h3 className="text-sm font-semibold text-gray-300 mb-3">About</h3>
+
+            {/* About — full width */}
+            <div className="card p-5">
+              <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">About</h3>
               {stock.description && (
                 <p className="text-sm text-muted leading-relaxed mb-4">{stock.description}</p>
               )}
@@ -342,9 +367,10 @@ export default function StockDetail() {
                 </div>
               </div>
             </div>
-            {/* Historical Multiples */}
-            <div className="card p-5 md:col-span-2">
-              <h3 className="text-sm font-semibold text-gray-300 mb-4">Valuation Multiples History</h3>
+
+            {/* Historical Multiples — full width */}
+            <div className="card p-5">
+              <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-4">Valuation Multiples History</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -359,27 +385,27 @@ export default function StockDetail() {
                   </thead>
                   <tbody>
                     {[
-                      { label: "P/E", current: stock.pe_ratio, key: "pe" },
-                      { label: "P/B", current: stock.pb_ratio, key: "pb" },
-                      { label: "P/FCF", current: stock.pfcf_ratio, key: "pfcf" },
-                      { label: "EV/EBITDA", current: stock.ev_ebitda, key: "ev_ebitda" },
-                      { label: "P/S", current: stock.ps_ratio, key: "ps" },
+                      { label: "P/E",      current: stock.pe_ratio,   key: "pe" },
+                      { label: "P/B",      current: stock.pb_ratio,   key: "pb" },
+                      { label: "P/FCF",    current: stock.pfcf_ratio, key: "pfcf" },
+                      { label: "EV/EBITDA",current: stock.ev_ebitda,  key: "ev_ebitda" },
+                      { label: "P/S",      current: stock.ps_ratio,   key: "ps" },
                     ].map(({ label, current, key }) => {
                       const avg5y = multiplesHistory?.avg_5y?.[key];
                       const pctDiff = current != null && avg5y != null ? (current - avg5y) / avg5y : null;
                       const currentColor = pctDiff == null ? "" : pctDiff > 0.2 ? "text-red" : pctDiff < -0.2 ? "text-green" : "text-gray-200";
                       return (
-                        <tr key={label} className="border-b border-bg-border last:border-0">
-                          <td className="py-2 text-muted">{label}</td>
-                          <td className={clsx("py-2 text-right font-mono", currentColor)}>
+                        <tr key={label} className="border-b border-bg-border last:border-0 hover:bg-bg-hover/50 transition-colors">
+                          <td className="py-2.5 text-muted">{label}</td>
+                          <td className={clsx("py-2.5 text-right font-mono font-semibold", currentColor)}>
                             {current != null ? current.toFixed(2) : "—"}
                           </td>
                           {multiplesHistory?.history?.slice(0, 5).map((h) => (
-                            <td key={h.year} className="py-2 text-right font-mono text-muted text-xs">
+                            <td key={h.year} className="py-2.5 text-right font-mono text-muted text-xs">
                               {h[key] != null ? h[key].toFixed(2) : "—"}
                             </td>
                           ))}
-                          <td className="py-2 text-right font-mono text-muted">
+                          <td className="py-2.5 text-right font-mono text-muted">
                             {avg5y != null ? avg5y.toFixed(2) : "—"}
                           </td>
                         </tr>
@@ -392,10 +418,10 @@ export default function StockDetail() {
                 Current shown in <span className="text-green">green</span> if &gt;20% below 5Y avg (cheaper), <span className="text-red">red</span> if &gt;20% above (more expensive).
               </p>
             </div>
-            <div className="md:col-span-2 flex flex-col gap-6">
-              <ProductSegmentCharts data={segments} isLoading={segmentsLoading} />
-              <GeoSegmentCharts data={segments} isLoading={segmentsLoading} />
-            </div>
+
+            {/* Segments */}
+            <ProductSegmentCharts data={segments} isLoading={segmentsLoading} />
+            <GeoSegmentCharts data={segments} isLoading={segmentsLoading} />
           </div>
         )}
 

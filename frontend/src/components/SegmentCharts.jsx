@@ -5,17 +5,23 @@ import {
 } from "recharts";
 
 const COLORS = [
-  "#4f8ef7", "#22c55e", "#f59e0b", "#8b5cf6",
-  "#ef4444", "#06b6d4", "#f97316", "#84cc16",
+  "#5b8db8",  // slate blue
+  "#5a9e8c",  // seafoam
+  "#a08c5a",  // warm sand
+  "#7b6ea8",  // muted violet
+  "#7a9e7c",  // sage green
+  "#9e6b6b",  // dusty rose
+  "#5a7fa8",  // steel blue
+  "#a87c5a",  // terracotta
 ];
 
 const TT_STYLE = {
-  backgroundColor: "#181b28",
-  border: "1px solid #242736",
+  backgroundColor: "#222224",
+  border: "1px solid #2e2e30",
   borderRadius: "8px",
   fontSize: 12,
-  color: "#ffffff",
-  fontWeight: 700,
+  color: "#e5e7eb",
+  fontWeight: 600,
 };
 
 function DonutChart({ data, title }) {
@@ -49,10 +55,10 @@ function DonutChart({ data, title }) {
           <Tooltip
             formatter={(v, name) => [`$${Number(v).toFixed(2)}B`, name]}
             contentStyle={TT_STYLE}
-            labelStyle={{ color: "#fff", fontWeight: 700 }}
-            itemStyle={{ color: "#fff", fontWeight: 700 }}
+            labelStyle={{ color: "#e5e7eb", fontWeight: 600 }}
+            itemStyle={{ color: "#e5e7eb", fontWeight: 600 }}
           />
-          <Legend wrapperStyle={{ fontSize: 11, color: "#fff", fontWeight: 700 }} />
+          <Legend wrapperStyle={{ fontSize: 11, color: "#9ca3af", fontWeight: 600 }} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -76,16 +82,16 @@ function StackedChart({ data, title }) {
       </h4>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={chartData} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#242736" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#2e2e30" vertical={false} />
           <XAxis
             dataKey="date"
             tickFormatter={(v) => String(v).slice(0, 4)}
-            tick={{ fill: "#fff", fontSize: 11, fontWeight: 700 }}
+            tick={{ fill: "#9ca3af", fontSize: 11, fontWeight: 600 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#fff", fontSize: 11, fontWeight: 700 }}
+            tick={{ fill: "#9ca3af", fontSize: 11, fontWeight: 600 }}
             axisLine={false}
             tickLine={false}
             width={40}
@@ -94,10 +100,10 @@ function StackedChart({ data, title }) {
             formatter={(v, name) => [`$${Number(v).toFixed(2)}B`, name]}
             labelFormatter={(label) => String(label).slice(0, 4)}
             contentStyle={TT_STYLE}
-            labelStyle={{ color: "#fff", fontWeight: 700 }}
-            itemStyle={{ color: "#fff", fontWeight: 700 }}
+            labelStyle={{ color: "#e5e7eb", fontWeight: 600 }}
+            itemStyle={{ color: "#e5e7eb", fontWeight: 600 }}
           />
-          <Legend wrapperStyle={{ fontSize: 11, color: "#fff", fontWeight: 700 }} />
+          <Legend wrapperStyle={{ fontSize: 11, color: "#9ca3af", fontWeight: 600 }} />
           {allNames.map((name, i) => (
             <Bar key={name} dataKey={name} stackId="a" fill={COLORS[i % COLORS.length]} />
           ))}

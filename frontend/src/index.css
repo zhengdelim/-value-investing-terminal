@@ -25,7 +25,7 @@
 
 @layer components {
   .card {
-    @apply bg-bg-card border border-bg-border rounded-xl;
+    @apply bg-bg-card border border-bg-border rounded-xl shadow-sm;
   }
 
   .num {

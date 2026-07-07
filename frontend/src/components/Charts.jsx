@@ -1,8 +1,11 @@
+import { useState } from "react";
 import {
-  BarChart, Bar, LineChart, Line,
+  BarChart, Bar, LineChart, Line, AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, ReferenceLine, LabelList, Cell,
 } from "recharts";
+import clsx from "clsx";
+import { usePriceHistory } from "../hooks/useStockDetail";
 
 const TT = {
   contentStyle: {
@@ -270,7 +273,7 @@ export function NetIncomeChart({ data, isLoading, period = "annual", quarterLimi
           <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={45}
             tickFormatter={isGrowth ? (v) => `${v}%` : undefined} />
           <Tooltip {...TT} formatter={(v) => [isGrowth ? fmtPct(v) : `$${v?.toFixed(2)}B`]} />
-          <ReferenceLine y={0} stroke="#4b5563" />
+          {isGrowth && <ReferenceLine y={0} stroke="#4b5563" />}
           <Bar dataKey="Net Income" fill={isGrowth ? undefined : "#06b6d4"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d["Net Income"])} />)
@@ -311,7 +314,7 @@ export function FCFChart({ data, isLoading, period = "annual", quarterLimit = 20
             tickFormatter={isGrowth ? (v) => `${v}%` : undefined} />
           <Tooltip {...TT} formatter={(v) => [isGrowth ? fmtPct(v) : `$${v?.toFixed(2)}B`]} />
           <Legend wrapperStyle={{ fontSize: 12, color: "#9ca3af", fontWeight: 600 }} />
-          <ReferenceLine y={0} stroke="#3f3f41" />
+          {isGrowth && <ReferenceLine y={0} stroke="#3f3f41" />}
           <Bar dataKey="Op. Cash Flow" fill={isGrowth ? undefined : "#10b981"} radius={[3, 3, 0, 0]}>
             {isGrowth
               ? chartData.map((d, i) => <Cell key={i} fill={growthFill(d["Op. Cash Flow"])} />)
@@ -404,6 +407,158 @@ export function DebtChart({ data, isLoading, period = "annual", quarterLimit = 2
           </LineChart>
         )}
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+const PERIODS = [
+  { label: "1W", value: "5d" },
+  { label: "1M", value: "1mo" },
+  { label: "3M", value: "3mo" },
+  { label: "6M", value: "6mo" },
+  { label: "1Y", value: "1y" },
+  { label: "5Y", value: "5y" },
+  { label: "All", value: "max" },
+];
+
+function formatPriceAxisLabel(dateStr, period) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (period === "5d") return d.toLocaleDateString("en-US", { weekday: "short" });
+  if (period === "1mo" || period === "3mo")
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (period === "6mo" || period === "1y")
+    return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+  return d.getFullYear().toString();
+}
+
+function formatTooltipDate(dateStr) {
+  if (!dateStr) return "";
+  return new Date(dateStr).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function tickEvery(data, n) {
+  if (!data?.length) return [];
+  const step = Math.max(1, Math.floor(data.length / n));
+  return data.filter((_, i) => i % step === 0 || i === data.length - 1).map((d) => d.date);
+}
+
+export function PriceChart({ ticker, currentPrice }) {
+  const [period, setPeriod] = useState("1y");
+  const { data, isLoading } = usePriceHistory(ticker, period);
+
+  const chartData = data ?? [];
+  const first = chartData[0]?.close;
+  const last = chartData[chartData.length - 1]?.close ?? currentPrice;
+  const change = first != null && last != null ? last - first : null;
+  const changePct = change != null && first ? (change / first) * 100 : null;
+  const isUp = change == null || change >= 0;
+  const periodHigh = chartData.length ? Math.max(...chartData.map((d) => d.high ?? d.close)) : null;
+  const periodLow = chartData.length ? Math.min(...chartData.map((d) => d.low ?? d.close)) : null;
+
+  const strokeColor = isUp ? "#22c55e" : "#ef4444";
+  const gradientId = `price-gradient-${ticker}`;
+
+  const ticks = tickEvery(chartData, 6);
+
+  const minVal = periodLow != null ? periodLow * 0.995 : undefined;
+  const maxVal = periodHigh != null ? periodHigh * 1.005 : undefined;
+
+  return (
+    <div className="card p-5">
+      {/* Header row */}
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+        <div>
+          <div className="text-xs text-muted uppercase tracking-wider mb-1">Price Performance</div>
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-2xl font-bold text-gray-100">
+              {last != null ? `$${last.toFixed(2)}` : "—"}
+            </span>
+            {change != null && (
+              <span className={clsx("font-mono text-sm font-semibold", isUp ? "text-green" : "text-red")}>
+                {isUp ? "+" : ""}{change.toFixed(2)} ({isUp ? "+" : ""}{changePct?.toFixed(2)}%)
+              </span>
+            )}
+          </div>
+          <div className="flex gap-4 mt-1 text-xs text-muted">
+            {periodHigh != null && (
+              <span>Period H: <span className="text-gray-300 font-mono">${periodHigh.toFixed(2)}</span></span>
+            )}
+            {periodLow != null && (
+              <span>Period L: <span className="text-gray-300 font-mono">${periodLow.toFixed(2)}</span></span>
+            )}
+          </div>
+        </div>
+
+        {/* Period selector */}
+        <div className="flex gap-1 bg-bg-hover rounded-lg p-1">
+          {PERIODS.map((p) => (
+            <button
+              key={p.value}
+              onClick={() => setPeriod(p.value)}
+              className={clsx(
+                "text-xs px-2.5 py-1 rounded-md font-semibold transition-all",
+                period === p.value
+                  ? "bg-bg-secondary text-gray-100 shadow-sm"
+                  : "text-muted hover:text-gray-300"
+              )}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Chart */}
+      {isLoading ? (
+        <div className="h-[200px] flex items-center justify-center">
+          <div className="w-5 h-5 border-2 border-accent-blue border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : chartData.length === 0 ? (
+        <div className="h-[200px] flex items-center justify-center text-muted text-sm">No price data available</div>
+      ) : (
+        <ResponsiveContainer width="100%" height={200}>
+          <AreaChart data={chartData} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={strokeColor} stopOpacity={0.18} />
+                <stop offset="95%" stopColor={strokeColor} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID_COLOR} vertical={false} />
+            <XAxis
+              dataKey="date"
+              ticks={ticks}
+              tickFormatter={(v) => formatPriceAxisLabel(v, period)}
+              tick={{ fill: "#6b7280", fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              domain={[minVal, maxVal]}
+              tick={{ fill: "#6b7280", fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              width={55}
+              tickFormatter={(v) => `$${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v.toFixed(0)}`}
+            />
+            <Tooltip
+              contentStyle={{ backgroundColor: "#222224", border: "1px solid #2e2e30", borderRadius: 8, fontSize: 12 }}
+              labelFormatter={formatTooltipDate}
+              formatter={(v, name) => [`$${Number(v).toFixed(2)}`, name === "close" ? "Close" : name]}
+            />
+            <Area
+              type="monotone"
+              dataKey="close"
+              stroke={strokeColor}
+              strokeWidth={1.5}
+              fill={`url(#${gradientId})`}
+              dot={false}
+              activeDot={{ r: 4, fill: strokeColor, stroke: "#222224", strokeWidth: 2 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
     </div>
   );
 }

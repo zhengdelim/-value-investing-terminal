@@ -13,6 +13,7 @@ from ..database import get_db
 from ..models.stock import Stock, Financial
 from ..schemas.stock import StockSummary, StockDetail
 from ..services import fmp, cache
+from ..services import yf_service
 from ..services import scores as score_svc
 from ..services.dcf_calculator import run_dcf
 from .financials import _build_record
@@ -633,6 +634,21 @@ async def get_multiples_history(ticker: str):
     }
     cache.cache_set(cache_key, result, ttl=86400)
     return result
+
+
+@router.get("/{ticker}/price-history")
+async def get_price_history(
+    ticker: str,
+    period: str = Query(default="1y", pattern="^(5d|1mo|3mo|6mo|1y|5y|max)$"),
+):
+    t = ticker.upper()
+    cache_key = cache.make_key("price_history", ticker=t, period=period)
+    cached = cache.cache_get(cache_key)
+    if cached:
+        return cached
+    data = await yf_service.get_price_history(t, period=period)
+    cache.cache_set(cache_key, data, ttl=3600)
+    return data
 
 
 @router.get("/{ticker}", response_model=StockDetail)

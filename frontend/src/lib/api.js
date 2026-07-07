@@ -32,6 +32,9 @@ export const fetchValuationReview = (ticker) =>
 export const fetchMultiplesHistory = (ticker) =>
   api.get(`/stocks/${ticker}/multiples-history`).then((r) => r.data);
 
+export const fetchPriceHistory = (ticker, period = "1y") =>
+  api.get(`/stocks/${ticker}/price-history`, { params: { period } }).then((r) => r.data);
+
 export const fetchSegments = (ticker) =>
   api.get(`/stocks/${ticker}/segments`).then((r) => r.data);
 
