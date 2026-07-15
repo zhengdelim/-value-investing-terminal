@@ -445,9 +445,9 @@ function tickEvery(data, n) {
 
 export function PriceChart({ ticker, currentPrice }) {
   const [period, setPeriod] = useState("1y");
-  const { data, isLoading } = usePriceHistory(ticker, period);
+  const { data, isLoading, isError, refetch } = usePriceHistory(ticker, period);
 
-  const chartData = data ?? [];
+  const chartData = Array.isArray(data) ? data : [];
   const first = chartData[0]?.close;
   const last = chartData[chartData.length - 1]?.close ?? currentPrice;
   const change = first != null && last != null ? last - first : null;
@@ -513,6 +513,11 @@ export function PriceChart({ ticker, currentPrice }) {
       {isLoading ? (
         <div className="h-[200px] flex items-center justify-center">
           <div className="w-5 h-5 border-2 border-accent-blue border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : isError ? (
+        <div className="h-[200px] flex flex-col items-center justify-center gap-2 text-muted text-sm">
+          <span>Failed to load price data</span>
+          <button onClick={() => refetch()} className="text-xs text-accent-blue hover:underline">↻ Retry</button>
         </div>
       ) : chartData.length === 0 ? (
         <div className="h-[200px] flex items-center justify-center text-muted text-sm">No price data available</div>

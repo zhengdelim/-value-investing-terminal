@@ -87,5 +87,6 @@ export function usePriceHistory(ticker, period = "1y") {
     queryFn: () => fetchPriceHistory(ticker, period),
     enabled: !!ticker,
     staleTime: 1000 * 60 * 60,
+    retry: 1,
   });
 }

@@ -531,13 +531,18 @@ def _price_history_sync(symbol: str, period: str) -> list[dict]:
         return []
     result = []
     for ts, row in hist.iterrows():
+        try:
+            vol = row["Volume"]
+            volume = int(vol) if vol == vol else None  # NaN check: NaN != NaN
+        except (TypeError, ValueError):
+            volume = None
         result.append({
             "date": str(ts)[:10],
             "close": round(float(row["Close"]), 2),
             "open": round(float(row["Open"]), 2),
             "high": round(float(row["High"]), 2),
             "low": round(float(row["Low"]), 2),
-            "volume": int(row["Volume"]) if row.get("Volume") else None,
+            "volume": volume,
         })
     return result
 
