@@ -2,7 +2,7 @@ import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
-from .routers import stocks, financials, dcf, insiders, analysis, news, sp500, watchlist, us_stocks
+from .routers import stocks, financials, dcf, insiders, analysis, news, sp500, watchlist, us_stocks, prices
 
 settings = get_settings()
 
@@ -29,6 +29,7 @@ app.include_router(news.router,      prefix="/api",           tags=["news"])
 app.include_router(sp500.router,     prefix="/api/sp500",     tags=["sp500"])
 app.include_router(watchlist.router,  prefix="/api/watchlist",  tags=["watchlist"])
 app.include_router(us_stocks.router,  prefix="/api/us-stocks",  tags=["us-stocks"])
+app.include_router(prices.router,     prefix="/api/prices",     tags=["prices"])
 
 
 @app.get("/health")
